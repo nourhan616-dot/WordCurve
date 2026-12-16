@@ -27,6 +27,7 @@ import com.example.wordcurve.ui.detail.DetailScreen
 import com.example.wordcurve.ui.edit.EditScreen
 import com.example.wordcurve.ui.home.HomeScreen
 import com.example.wordcurve.ui.list.WordListScreen
+import com.example.wordcurve.ui.quiz.QuizScreen
 import com.example.wordcurve.ui.review.ReviewScreen
 
 private data class TopLevelItem(val route: String, val label: String, val icon: ImageVector)
@@ -85,7 +86,7 @@ fun AppNavHost() {
             }
             composable(Routes.SETTINGS) { Placeholder("设置") }
             composable(Routes.REVIEW) { ReviewScreen(onBack = { nav.popBackStack() }) }
-            composable(Routes.QUIZ) { Placeholder("测验") }
+            composable(Routes.QUIZ) { QuizScreen(onBack = { nav.popBackStack() }) }
             composable(
                 Routes.DETAIL,
                 arguments = listOf(navArgument("id") { type = NavType.LongType })
