@@ -23,6 +23,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.wordcurve.ui.detail.DetailScreen
+import com.example.wordcurve.ui.edit.EditScreen
 import com.example.wordcurve.ui.list.WordListScreen
 
 private data class TopLevelItem(val route: String, val label: String, val icon: ImageVector)
@@ -80,11 +82,21 @@ fun AppNavHost() {
             composable(
                 Routes.DETAIL,
                 arguments = listOf(navArgument("id") { type = NavType.LongType })
-            ) { Placeholder("单词详情") }
+            ) { entry ->
+                val id = entry.arguments?.getLong("id") ?: -1L
+                DetailScreen(
+                    id = id,
+                    onBack = { nav.popBackStack() },
+                    onEdit = { nav.navigate(Routes.edit(it)) }
+                )
+            }
             composable(
                 Routes.EDIT,
                 arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })
-            ) { Placeholder("新增/编辑单词") }
+            ) { entry ->
+                val id = entry.arguments?.getLong("id") ?: -1L
+                EditScreen(id = id, onDone = { nav.popBackStack() })
+            }
         }
     }
 }
