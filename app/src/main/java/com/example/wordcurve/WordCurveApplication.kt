@@ -2,6 +2,7 @@ package com.example.wordcurve
 
 import android.app.Application
 import com.example.wordcurve.data.SAMPLE_WORDS
+import com.example.wordcurve.reminder.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,6 +17,7 @@ class WordCurveApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        NotificationHelper.createChannel(this)
         seedSampleWordsOnce()
     }
 

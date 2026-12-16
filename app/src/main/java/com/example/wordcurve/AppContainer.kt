@@ -2,6 +2,7 @@ package com.example.wordcurve
 
 import android.content.Context
 import com.example.wordcurve.data.AppDatabase
+import com.example.wordcurve.data.SettingsStore
 import com.example.wordcurve.data.WordRepository
 
 /**
@@ -11,4 +12,5 @@ import com.example.wordcurve.data.WordRepository
 class AppContainer(val context: Context) {
     val database: AppDatabase = AppDatabase.get(context)
     val repository: WordRepository = WordRepository(database)
+    val settings: SettingsStore = SettingsStore(context)
 }
