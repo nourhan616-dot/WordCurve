@@ -1,7 +1,5 @@
 package com.example.wordcurve.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -14,7 +12,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavType
@@ -29,6 +26,7 @@ import com.example.wordcurve.ui.home.HomeScreen
 import com.example.wordcurve.ui.list.WordListScreen
 import com.example.wordcurve.ui.quiz.QuizScreen
 import com.example.wordcurve.ui.review.ReviewScreen
+import com.example.wordcurve.ui.settings.SettingsScreen
 
 private data class TopLevelItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -84,7 +82,7 @@ fun AppNavHost() {
                     onAdd = { nav.navigate(Routes.edit()) }
                 )
             }
-            composable(Routes.SETTINGS) { Placeholder("设置") }
+            composable(Routes.SETTINGS) { SettingsScreen() }
             composable(Routes.REVIEW) { ReviewScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.QUIZ) { QuizScreen(onBack = { nav.popBackStack() }) }
             composable(
@@ -107,9 +105,4 @@ fun AppNavHost() {
             }
         }
     }
-}
-
-@Composable
-private fun Placeholder(title: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(title) }
 }
