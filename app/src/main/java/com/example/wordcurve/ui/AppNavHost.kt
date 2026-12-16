@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.wordcurve.ui.list.WordListScreen
 
 private data class TopLevelItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -67,7 +68,12 @@ fun AppNavHost() {
             modifier = Modifier.padding(padding)
         ) {
             composable(Routes.HOME) { Placeholder("首页") }
-            composable(Routes.LIST) { Placeholder("词库列表") }
+            composable(Routes.LIST) {
+                WordListScreen(
+                    onOpen = { nav.navigate(Routes.detail(it)) },
+                    onAdd = { nav.navigate(Routes.edit()) }
+                )
+            }
             composable(Routes.SETTINGS) { Placeholder("设置") }
             composable(Routes.REVIEW) { Placeholder("卡片复习") }
             composable(Routes.QUIZ) { Placeholder("测验") }
