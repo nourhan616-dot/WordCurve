@@ -4,6 +4,11 @@
     <!-- Android 13+ 发送通知需要运行时授权；被拒绝时 App 仍可正常使用 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 自定义签名级权限：仅与本 App 同签名的应用（伴生模块）可访问 ContentProvider -->
+    <permission
+        android:name="com.example.wordcurve.permission.ACCESS_STATS"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".WordCurveApplication"
         android:allowBackup="true"
@@ -20,5 +25,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name=".data.WordProvider"
+            android:authorities="com.example.wordcurve.provider"
+            android:exported="true"
+            android:readPermission="com.example.wordcurve.permission.ACCESS_STATS"
+            android:writePermission="com.example.wordcurve.permission.ACCESS_STATS" />
     </application>
 </manifest>
