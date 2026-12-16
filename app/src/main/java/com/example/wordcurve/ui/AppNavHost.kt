@@ -25,7 +25,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.wordcurve.ui.detail.DetailScreen
 import com.example.wordcurve.ui.edit.EditScreen
+import com.example.wordcurve.ui.home.HomeScreen
 import com.example.wordcurve.ui.list.WordListScreen
+import com.example.wordcurve.ui.review.ReviewScreen
 
 private data class TopLevelItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -69,7 +71,12 @@ fun AppNavHost() {
             startDestination = Routes.HOME,
             modifier = Modifier.padding(padding)
         ) {
-            composable(Routes.HOME) { Placeholder("首页") }
+            composable(Routes.HOME) {
+                HomeScreen(
+                    onStartReview = { nav.navigate(Routes.REVIEW) },
+                    onStartQuiz = { nav.navigate(Routes.QUIZ) }
+                )
+            }
             composable(Routes.LIST) {
                 WordListScreen(
                     onOpen = { nav.navigate(Routes.detail(it)) },
@@ -77,7 +84,7 @@ fun AppNavHost() {
                 )
             }
             composable(Routes.SETTINGS) { Placeholder("设置") }
-            composable(Routes.REVIEW) { Placeholder("卡片复习") }
+            composable(Routes.REVIEW) { ReviewScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.QUIZ) { Placeholder("测验") }
             composable(
                 Routes.DETAIL,
