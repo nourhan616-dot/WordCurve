@@ -1,6 +1,8 @@
 package com.example.wordcurve.dashboard.data
 
 import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 
@@ -30,6 +32,12 @@ class StatsRepository(private val resolver: ContentResolver) {
         buildList {
             while (c.moveToNext()) add(LogRow(c.getLong(wid), c.getLong(ts), c.getInt(ok) != 0))
         }
+    }
+
+    /** 写回主 App：重置某个单词的学习进度（对应 Provider 的 update(words/{id})）。 */
+    fun resetProgress(wordId: Long): Boolean {
+        val uri = ContentUris.withAppendedId(WORDS_URI, wordId)
+        return resolver.update(uri, ContentValues(), null, null) > 0
     }
 
     private fun <T> query(uri: Uri, read: (Cursor) -> List<T>): List<T> {

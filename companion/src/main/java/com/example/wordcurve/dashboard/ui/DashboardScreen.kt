@@ -7,16 +7,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -28,22 +38,43 @@ import com.example.wordcurve.dashboard.domain.DashboardStats
 @Composable
 fun DashboardScreen(vm: DashboardViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
+    LaunchedEffect(message) {
+        message?.let {
+            snackbar.showSnackbar(it)
+            vm.messageShown()
+        }
+    }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("学习看板") }) }) { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("学习看板") },
+                actions = {
+                    IconButton(onClick = { vm.export { context.startActivity(it) } }) {
+                        Icon(Icons.Default.Share, contentDescription = "导出 CSV")
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
         val modifier = Modifier.padding(padding)
         when (val s = state) {
             is UiState.Loading -> LoadingView(modifier)
             is UiState.Error -> ErrorView(s.message, vm::load, modifier)
             is UiState.Success ->
                 if (s.data.total == 0) EmptyView("主 App 里还没有单词", modifier)
-                else DashboardContent(s.data, modifier)
+                else DashboardContent(s.data, vm::resetWord, modifier)
         }
     }
 }
 
 @Composable
-private fun DashboardContent(stats: DashboardStats, modifier: Modifier = Modifier) {
+private fun DashboardContent(stats: DashboardStats, onReset: (Long) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -65,7 +96,10 @@ private fun DashboardContent(stats: DashboardStats, modifier: Modifier = Modifie
                 Text("暂无错题记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 stats.weakWords.forEach { w ->
-                    Text("${w.term}　答错 ${w.wrongCount} 次 / 答对 ${w.correctCount} 次")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${w.term}　答错 ${w.wrongCount} / 答对 ${w.correctCount}")
+                        TextButton(onClick = { onReset(w.id) }) { Text("重置进度") }
+                    }
                 }
             }
         }
